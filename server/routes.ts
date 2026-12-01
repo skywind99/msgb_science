@@ -1320,17 +1320,20 @@ export async function registerRoutes(
     res.status(204).end();
   });
 
-  // Seed data
-  try {
-    const existingPosts = await storage.getPosts();
-    if (existingPosts.length === 0) {
-      await storage.createPost({ title: "미사강변고등학교 과학중점고 선정 안내", content: "우리 학교가 과학중점고등학교로 선정되었습니다.", category: "home" });
-      await storage.createPost({ title: "물리/화학/생명과학/지구과학 실험실 소개", content: "최신식 기자재를 갖춘 4개의 전용 과학 실험실과 리소스룸을 운영하고 있습니다.", category: "lab_intro" });
-      await storage.createPost({ title: "2024학년도 과학중점반 탐구 프로젝트", content: "학생들이 주도적으로 연구 주제를 선정하고 1년간 탐구하는 장기 프로젝트 활동입니다.", category: "science_class" });
-    }
-  } catch (error) {
-    console.error("Failed to seed database:", error);
-  }
+  /**
+   * **여기에 시드가 있었다. 2026-12-01 에 `script/seed.ts` 로 옮겼다.**
+   *
+   * `registerRoutes()` 는 인스턴스가 뜰 때마다 한 번 돈다. 그래서 시드가
+   * 여기 있으면 **콜드 스타트마다 게시물 전체를 읽었다.** 글이 들어 있으면
+   * 아무 일도 하지 않으면서 연결 하나와 쿼리 하나를 썼다.
+   *
+   * 더 나쁜 것은 `api/index.ts` 가 `await ready` 로 기다린다는 점이다 —
+   * **모든 첫 요청이 이 쿼리 뒤에 줄을 섰다.** DB 가 느리거나 연결이 모자라면
+   * 그만큼 늦어졌고, 실패하면 "Failed to seed database" 만 남기고 넘어갔다.
+   *
+   * 이제 `registerRoutes()` 는 DB 에 닿지 않는다. 라우트만 등록한다.
+   * 빈 DB 에 첫 글을 넣어야 하면 `npm run seed` 를 손으로 돌린다.
+   */
 
   return httpServer;
 }
