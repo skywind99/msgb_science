@@ -26,6 +26,10 @@ docs/            TODO, DEVLOG, UPDATE
 
 명령어: `npm run dev` / `npm run build` / `npm run check`(타입체크) / `npm run db:push`
 
+`npm run seed` 는 **빈 DB 에 첫 글을 넣을 때만** 손으로 돌린다. 글이 하나라도
+있으면 아무것도 하지 않으므로 여러 번 돌려도 안전하다. `-- --dry-run` 으로
+넣을 것만 먼저 볼 수 있다.
+
 카테고리 ID: `lab_intro`, `science_class`, `career_program`, `student_program`, `local_community`, `home`
 
 ## 지금 하려는 일
@@ -92,6 +96,13 @@ docs/            TODO, DEVLOG, UPDATE
 자율 가입은 열지 않는다. 관리자가 발급한 초대 링크로만 계정 생성.
 역할은 `admin`(전체)과 `teacher`(자기 활동만) 두 단계.
 
+**시드는 2026-12-01에 `registerRoutes()` 에서 뺐다. 되돌리지 말 것.**
+거기 두면 **콜드 스타트마다 게시물 전체를 읽는다.** 운영에는 이미 글이 있어서
+조건이 늘 거짓인데, 아무 일도 안 하면서 연결 하나와 쿼리 하나를 썼다.
+게다가 `api/index.ts` 의 `await ready` 때문에 **모든 첫 요청이 그 뒤에 줄을 섰다.**
+EMAXCONNSESSION 이 터지던 날 로그의 "Failed to seed database" 가 그 catch 다.
+지금은 `script/seed.ts` 에 있고 `npm run seed` 로 손으로 돌린다.
+
 **`x-admin-password` 헤더 인증은 2026-07-28에 제거했다. 되돌리지 말 것.**
 평문 비밀번호를 localStorage에 두고 매 요청에 실어 보내던 구조였다 — XSS 한 번에 새고,
 만료가 없고, 모두가 같은 값을 써서 누가 무엇을 했는지 알 수 없었다.
@@ -136,7 +147,6 @@ iOS는 홈 화면 추가 시에만 웹푸시가 동작해서 학생 절반이 �
 고칠 때 참고. 상세는 `docs/TODO.md`.
 
 - `server/routes.ts` — 팝업 라우트가 `insertPopupSchema`를 쓰지 않고 `req.body`를 그대로 전달.
-- `server/routes.ts` — 시드 로직이 `registerRoutes()` 안에 있어 콜드 스타트마다 DB 조회 발생. `script/seed.ts`로 분리해야 함.
 - 사이언스타임즈 뉴스 캐시가 모듈 전역 변수라 서버리스에서 무효.
 - 뉴스 스크래핑이 `indexOf` + 정규식 기반이라 상대 사이트 마크업 변경에 취약.
   **파싱이 0건이어도 가짜 항목 1건을 돌려줘서** 화면이 실패를 구분할 수 없다.
